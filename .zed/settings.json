@@ -1,13 +1,19 @@
 {
   "languages": {
     "TypeScript": {
-      "prettier": {
-        "allowed": true
+      "formatter": {
+        "external": {
+          "command": "node_modules/.bin/oxfmt",
+          "arguments": ["--stdin-filepath", "{buffer_path}"]
+        }
       }
     },
     "JSON": {
-      "prettier": {
-        "allowed": true
+      "formatter": {
+        "external": {
+          "command": "node_modules/.bin/oxfmt",
+          "arguments": ["--stdin-filepath", "{buffer_path}"]
+        }
       }
     }
   },

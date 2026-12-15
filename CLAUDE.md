@@ -18,7 +18,7 @@ Package manager is **Bun** (`bun.lock`); the `build` script chains sub-steps wit
 bun install
 bun run dev <create|check|deploy>   # run the CLI from source (tsx main.ts) against the cwd's frontready config
 bun run typecheck                   # tsc --noEmit, the only "lint" in this repo
-bun run format:all                  # prettier --write (printWidth 90, no semis, single quotes)
+bun run format:all                  # oxfmt (printWidth 90, no semis, single quotes)
 bun run build                       # rimraf .dist → regenerate index.ts → esbuild → .d.ts → tsc-alias
 bun run generate:readme             # regenerate README.md from .docs/*.md
 bun run check:type-perf             # tsc --generateTrace + analyze-trace, for type-checking slowness
@@ -198,7 +198,7 @@ wrapper turns it into a `cancel(...)` outro. `runAndInterruptOnCtrlC` races the 
 keypress listener because clack's prompts take over stdin.
 
 **Style** — `function` expressions assigned to `const` rather than arrow functions for exported
-top-level helpers; no semicolons; prettier `printWidth: 90`.
+top-level helpers; no semicolons; oxfmt `printWidth: 90`.
 
 **Commits** — one commit per feature or fix, never several bundled together, in Conventional
 Commits form with a scope (`feat(bucket): …`, `fix(runtime): …`). Each commit carries its own
