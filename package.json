@@ -26,17 +26,20 @@
   },
   "devDependencies": {
     "@appnest/readme": "^1.2.7",
+    "@changesets/cli": "^3.2.0",
     "@types/pluralize": "^0.0.33",
     "@typescript/analyze-trace": "^0.10.1",
-    "esbuild": "^0.25.9",
-    "prettier": "^3.6.2",
+    "lefthook": "^2.3.3",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
     "rimraf": "^6.0.1",
+    "rolldown": "^1.5.0",
     "tsc-alias": "^1.8.16",
     "tsx": "^4.21.0",
     "type-fest": "^5.3.1",
     "typescript": "^5.9.2",
     "vite-tsconfig-paths": "^6.1.0",
-    "vitest": "^4.0.18",
+    "vitest": "^5.1.2",
     "vscode-generate-index-standalone": "^1.7.1"
   },
   "engines": {
@@ -90,7 +93,8 @@
   ],
   "license": "MIT",
   "scripts": {
-    "format:all": "prettier . --write",
+    "format:all": "oxfmt './**/*.ts' './**/*.json'",
+    "lint": "oxlint",
     "typecheck": "tsc --project ./tsconfig.typecheck.json",
     "dev": "tsx main.ts",
     "test": "vitest",
@@ -102,6 +106,10 @@
     "prepare:imports": "tsc-alias --project tsconfig.declaration.json --outDir .dist",
     "build": "rimraf .dist && bun run prepare:index && bun run prepare:dist && bun run prepare:declaration && bun run prepare:imports",
     "generate:readme": "readme generate --config .blueprint.json",
-    "prepublishOnly": "bun run generate:readme && bun run build"
+    "prepublishOnly": "bun run generate:readme && bun run build",
+    "changeset": "changeset",
+    "beta:enter": "changeset pre enter beta && git add .changeset/pre.json && git commit --message 'chore(release): enter the beta prerelease'",
+    "beta:exit": "changeset pre exit && git add .changeset/pre.json && git commit --message 'chore(release): exit the beta prerelease'",
+    "release": "bash dev/release/release.sh"
   }
 }

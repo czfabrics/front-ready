@@ -10,18 +10,24 @@ static website hosting), `check` (validate config, bucket existence, content-has
 and `deploy` (build, then upload).
 
 Package manager is **Bun** (`bun.lock`); the `build` script chains sub-steps with `bun run`.
+`nix develop` opens a shell with Bun, Node.js and `gh` (`flake.nix`).
 
 ## Commands
 
 ```sh
 bun install
 bun run dev <create|check|deploy>   # run the CLI from source (tsx main.ts) against the cwd's frontready config
-bun run typecheck                   # tsc --noEmit, the only "lint" in this repo
-bun run format:all                  # prettier --write (printWidth 90, no semis, single quotes)
-bun run build                       # rimraf .dist → regenerate index.ts → esbuild → .d.ts → tsc-alias
+bun run typecheck                   # tsc --noEmit
+bun run lint                        # oxlint (correctness rules)
+bun run format:all                  # oxfmt (printWidth 90, no semis, single quotes)
+bun run build                       # rimraf .dist → regenerate index.ts → rolldown → .d.ts → tsc-alias
 bun run generate:readme             # regenerate README.md from .docs/*.md
 bun run check:type-perf             # tsc --generateTrace + analyze-trace, for type-checking slowness
+bun run changeset                   # interactive changeset prompt (see Changesets below)
 ```
+
+A lefthook `pre-commit` hook formats and lints the staged files. Bun skips lefthook's
+install script, so run `bunx lefthook install` once after cloning.
 
 Tests use Vitest, configured in `vitest.config.ts` with `watch: true` and
 `expect.requireAssertions: true` (a test with zero assertions fails).
@@ -58,7 +64,7 @@ All internal imports use `#<folder>/<file>` subpath aliases declared in `tsconfi
 (e.g. `#use_cases/deploy_on_bucket`, `#helpers/effect`). **Adding a new top-level folder under
 `src/` requires adding its alias there** — `tsconfig.alias.json` is the single source consumed by
 `tsconfig.json`, by `vite-tsconfig-paths` for tests, and by `tsc-alias` to rewrite the emitted
-`.d.ts` (`prepare:imports`). esbuild resolves them through `tsconfig.json`.
+`.d.ts` (`prepare:imports`). rolldown resolves them through `tsconfig.json`.
 
 Compiler is strict with `noUncheckedIndexedAccess`, `noUnusedLocals`, `noUnusedParameters`
 (`tsconfig.compiler.json`), so indexed reads are `T | undefined` — the code uses `!` or `Option`
@@ -197,7 +203,7 @@ wrapper turns it into a `cancel(...)` outro. `runAndInterruptOnCtrlC` races the 
 keypress listener because clack's prompts take over stdin.
 
 **Style** — `function` expressions assigned to `const` rather than arrow functions for exported
-top-level helpers; no semicolons; prettier `printWidth: 90`.
+top-level helpers; no semicolons; oxfmt `printWidth: 90`.
 
 **Commits** — one commit per feature or fix, never several bundled together, in Conventional
 Commits form with a scope (`feat(bucket): …`, `fix(runtime): …`). Each commit carries its own
@@ -205,3 +211,12 @@ tests and its own share of the docs (`.docs/`, the regenerated `README.md`, this
 `bun run typecheck` and `bunx vitest run` on its own. When features touch the same file (e.g.
 `src/config/schema.ts`), split that file's changes between the commits rather than merging the
 commits.
+
+**Changesets** — a change the package's users can see is unfinished until `.changeset/` holds a
+changeset for it, committed with that change. Write the file by hand, since `bun run changeset`
+is interactive: a kebab-case name saying what changed, a front matter naming
+`'@czfabrics/front-ready'` with its bump, then the summary as it should read in `CHANGELOG.md`.
+Below 1.0, a breaking change is a `minor` whose summary starts with `**Breaking:**`, a feature is
+a `minor`, and a fix is a `patch`. Tests, tooling and docs that do not ship get no changeset.
+**Never run `bun run release`**: it pushes, publishes to npm and creates the GitHub release
+(`dev/release/`), which is the operator's call.

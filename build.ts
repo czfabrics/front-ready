@@ -1,102 +1,64 @@
-import { build, BuildOptions, Plugin, PluginBuild } from 'esbuild'
-import fs from 'fs'
-import path from 'path'
+import { isAbsolute } from 'node:path'
+import { rolldown, type InputOptions, type OutputOptions } from 'rolldown'
 
-const ESM_BUILD_CONFIGURATION: BuildOptions = {
-  entryPoints: ['index.ts'],
-  entryNames: '[name]',
-  outdir: '.dist',
-  outExtension: {
-    '.js': '.mjs',
-  },
-  packages: 'external',
+const isExternal = function (id: string) {
+  return (
+    !id.startsWith('.') && !id.startsWith('#') && !isAbsolute(id) && id !== 'package.json'
+  )
+}
+
+const LIBRARY_INPUT_CONFIGURATION: InputOptions = {
+  input: 'index.ts',
+  external: isExternal,
   platform: 'neutral',
-  target: 'esnext',
-  format: 'esm',
-  bundle: true,
-  minify: false,
-  sourcemap: false,
+  transform: {
+    target: 'esnext',
+  },
   tsconfig: './tsconfig.json',
 } as const
 
-const CJS_BUILD_CONFIGURATION: BuildOptions = {
-  entryPoints: ['index.ts'],
-  entryNames: '[name]',
-  outdir: '.dist',
-  outExtension: {
-    '.js': '.cjs',
-  },
-  packages: 'external',
-  platform: 'neutral',
-  target: 'esnext',
+const LIBRARY_ESM_OUTPUT_CONFIGURATION: OutputOptions = {
+  dir: '.dist',
+  entryFileNames: '[name].mjs',
+  format: 'esm',
+  minify: false,
+  sourcemap: false,
+} as const
+
+const LIBRARY_CJS_OUTPUT_CONFIGURATION: OutputOptions = {
+  dir: '.dist',
+  entryFileNames: '[name].cjs',
   format: 'cjs',
-  bundle: true,
   minify: false,
   sourcemap: false,
-  tsconfig: './tsconfig.json',
 } as const
 
-const getOutputDirPath = function (buildOptions: BuildOptions) {
-  const outBase = buildOptions.outbase
-  const outDir = buildOptions.outdir
-  const outFile = buildOptions.outfile
-
-  let outputDirPath = outDir
-
-  if (!outDir && outFile) {
-    outputDirPath = path.dirname(outFile)
-  }
-
-  if (!outputDirPath) {
-    throw new Error('Esbuild should be configured with a output path (file or dir)')
-  }
-
-  if (outBase) {
-    outputDirPath = path.resolve(outBase, outputDirPath)
-  }
-
-  return outputDirPath
-}
-
-const esbuildScriptNodeEnv = function (fileInDist: string): Plugin {
-  return {
-    name: 'script-node-env',
-    setup(build: PluginBuild) {
-      build.onEnd(async () => {
-        const outputPath = getOutputDirPath(build.initialOptions)
-        const filePath = path.resolve(outputPath, fileInDist)
-
-        const fileContent = await fs.promises.readFile(filePath, 'utf-8')
-        const newFileContent = fileContent.replace(/^/, '#!/usr/bin/env node\n')
-
-        await fs.promises.writeFile(filePath, newFileContent)
-      })
-    },
-  } as const
-}
-
-const BIN_ESM_BUILD_CONFIGURATION: BuildOptions = {
-  entryPoints: ['main.ts'],
-  entryNames: '[name]',
-  outdir: '.dist',
-  outExtension: {
-    '.js': '.mjs',
-  },
-  packages: 'external',
-  platform: 'neutral',
-  target: 'esnext',
-  format: 'esm',
-  bundle: true,
-  minify: false,
-  sourcemap: false,
-  tsconfig: './tsconfig.json',
-  plugins: [esbuildScriptNodeEnv('main.mjs')],
+const BIN_INPUT_CONFIGURATION: InputOptions = {
+  ...LIBRARY_INPUT_CONFIGURATION,
+  input: 'main.ts',
 } as const
+
+const BIN_ESM_OUTPUT_CONFIGURATION: OutputOptions = {
+  ...LIBRARY_ESM_OUTPUT_CONFIGURATION,
+  banner: '#!/usr/bin/env node',
+} as const
+
+const buildBundle = async function (input: InputOptions, outputs: Array<OutputOptions>) {
+  const bundle = await rolldown(input)
+
+  try {
+    await Promise.all(outputs.map((output) => bundle.write(output)))
+  } finally {
+    await bundle.close()
+  }
+}
 
 Promise.all([
-  build(ESM_BUILD_CONFIGURATION),
-  build(CJS_BUILD_CONFIGURATION),
-  build(BIN_ESM_BUILD_CONFIGURATION),
+  buildBundle(LIBRARY_INPUT_CONFIGURATION, [
+    LIBRARY_ESM_OUTPUT_CONFIGURATION,
+    LIBRARY_CJS_OUTPUT_CONFIGURATION,
+  ]),
+  buildBundle(BIN_INPUT_CONFIGURATION, [BIN_ESM_OUTPUT_CONFIGURATION]),
 ])
   .then(() => {
     console.log('Build succeeded')

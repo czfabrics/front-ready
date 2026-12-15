@@ -48,7 +48,7 @@ export default mergeConfig(
     resolve: {
       alias: {
         // `src/cli/cli_starter.ts` imports the bare `package.json`, which tsx and
-        // esbuild resolve through `tsconfig.json`'s `baseUrl`; the alias file above
+        // rolldown resolve through `tsconfig.json`'s `baseUrl`; the alias file above
         // carries no `baseUrl`, so Vite needs telling.
         'package.json': fileURLToPath(new URL('./package.json', import.meta.url)),
       },

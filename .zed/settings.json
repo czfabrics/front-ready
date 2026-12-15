@@ -1,15 +1,29 @@
 {
   "languages": {
     "TypeScript": {
-      "prettier": {
-        "allowed": true
+      "formatter": {
+        "external": {
+          "command": "node_modules/.bin/oxfmt",
+          "arguments": ["--stdin-filepath", "{buffer_path}"]
+        }
       }
     },
     "JSON": {
-      "prettier": {
-        "allowed": true
+      "formatter": {
+        "external": {
+          "command": "node_modules/.bin/oxfmt",
+          "arguments": ["--stdin-filepath", "{buffer_path}"]
+        }
       }
     }
   },
-  "file_scan_exclusions": ["bun.lock"]
+  "file_scan_exclusions": ["bun.lock"],
+  "terminal": {
+    "shell": {
+      "with_arguments": {
+        "program": "nix",
+        "args": ["--extra-experimental-features", "nix-command flakes", "develop"]
+      }
+    }
+  }
 }
