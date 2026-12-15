@@ -17,5 +17,13 @@
       }
     }
   },
-  "file_scan_exclusions": ["bun.lock"]
+  "file_scan_exclusions": ["bun.lock"],
+  "terminal": {
+    "shell": {
+      "with_arguments": {
+        "program": "nix",
+        "args": ["--extra-experimental-features", "nix-command flakes", "develop"]
+      }
+    }
+  }
 }
