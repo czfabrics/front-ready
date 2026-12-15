@@ -29,7 +29,9 @@
     "@types/pluralize": "^0.0.33",
     "@typescript/analyze-trace": "^0.10.1",
     "esbuild": "^0.25.9",
+    "lefthook": "^2.3.3",
     "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
     "rimraf": "^6.0.1",
     "tsc-alias": "^1.8.16",
     "tsx": "^4.21.0",
@@ -91,6 +93,7 @@
   "license": "MIT",
   "scripts": {
     "format:all": "oxfmt './**/*.ts' './**/*.json'",
+    "lint": "oxlint",
     "typecheck": "tsc --project ./tsconfig.typecheck.json",
     "dev": "tsx main.ts",
     "test": "vitest",

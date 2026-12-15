@@ -17,12 +17,16 @@ Package manager is **Bun** (`bun.lock`); the `build` script chains sub-steps wit
 ```sh
 bun install
 bun run dev <create|check|deploy>   # run the CLI from source (tsx main.ts) against the cwd's frontready config
-bun run typecheck                   # tsc --noEmit, the only "lint" in this repo
+bun run typecheck                   # tsc --noEmit
+bun run lint                        # oxlint (correctness rules)
 bun run format:all                  # oxfmt (printWidth 90, no semis, single quotes)
 bun run build                       # rimraf .dist → regenerate index.ts → esbuild → .d.ts → tsc-alias
 bun run generate:readme             # regenerate README.md from .docs/*.md
 bun run check:type-perf             # tsc --generateTrace + analyze-trace, for type-checking slowness
 ```
+
+A lefthook `pre-commit` hook formats and lints the staged files. Bun skips lefthook's
+install script, so run `bunx lefthook install` once after cloning.
 
 Tests use Vitest, configured in `vitest.config.ts` with `watch: true` and
 `expect.requireAssertions: true` (a test with zero assertions fails).
