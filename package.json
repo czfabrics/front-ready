@@ -109,6 +109,7 @@
     "prepublishOnly": "bun run generate:readme && bun run build",
     "changeset": "changeset",
     "beta:enter": "changeset pre enter beta && git add .changeset/pre.json && git commit --message 'chore(release): enter the beta prerelease'",
-    "beta:exit": "changeset pre exit && git add .changeset/pre.json && git commit --message 'chore(release): exit the beta prerelease'"
+    "beta:exit": "changeset pre exit && git add .changeset/pre.json && git commit --message 'chore(release): exit the beta prerelease'",
+    "release": "bash dev/release/release.sh"
   }
 }

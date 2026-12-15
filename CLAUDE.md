@@ -218,3 +218,5 @@ is interactive: a kebab-case name saying what changed, a front matter naming
 `'@czfabrics/front-ready'` with its bump, then the summary as it should read in `CHANGELOG.md`.
 Below 1.0, a breaking change is a `minor` whose summary starts with `**Breaking:**`, a feature is
 a `minor`, and a fix is a `patch`. Tests, tooling and docs that do not ship get no changeset.
+**Never run `bun run release`**: it pushes, publishes to npm and creates the GitHub release
+(`dev/release/`), which is the operator's call.
