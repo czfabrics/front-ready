@@ -1,1 +1,1 @@
-export { Config } from '#config/schema'
+export type { Config } from '#config/schema'

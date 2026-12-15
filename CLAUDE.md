@@ -20,7 +20,7 @@ bun run dev <create|check|deploy>   # run the CLI from source (tsx main.ts) agai
 bun run typecheck                   # tsc --noEmit
 bun run lint                        # oxlint (correctness rules)
 bun run format:all                  # oxfmt (printWidth 90, no semis, single quotes)
-bun run build                       # rimraf .dist → regenerate index.ts → esbuild → .d.ts → tsc-alias
+bun run build                       # rimraf .dist → regenerate index.ts → rolldown → .d.ts → tsc-alias
 bun run generate:readme             # regenerate README.md from .docs/*.md
 bun run check:type-perf             # tsc --generateTrace + analyze-trace, for type-checking slowness
 ```
@@ -63,7 +63,7 @@ All internal imports use `#<folder>/<file>` subpath aliases declared in `tsconfi
 (e.g. `#use_cases/deploy_on_bucket`, `#helpers/effect`). **Adding a new top-level folder under
 `src/` requires adding its alias there** — `tsconfig.alias.json` is the single source consumed by
 `tsconfig.json`, by `vite-tsconfig-paths` for tests, and by `tsc-alias` to rewrite the emitted
-`.d.ts` (`prepare:imports`). esbuild resolves them through `tsconfig.json`.
+`.d.ts` (`prepare:imports`). rolldown resolves them through `tsconfig.json`.
 
 Compiler is strict with `noUncheckedIndexedAccess`, `noUnusedLocals`, `noUnusedParameters`
 (`tsconfig.compiler.json`), so indexed reads are `T | undefined` — the code uses `!` or `Option`
