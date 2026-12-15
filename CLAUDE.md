@@ -23,6 +23,7 @@ bun run format:all                  # oxfmt (printWidth 90, no semis, single quo
 bun run build                       # rimraf .dist → regenerate index.ts → rolldown → .d.ts → tsc-alias
 bun run generate:readme             # regenerate README.md from .docs/*.md
 bun run check:type-perf             # tsc --generateTrace + analyze-trace, for type-checking slowness
+bun run changeset                   # interactive changeset prompt (see Changesets below)
 ```
 
 A lefthook `pre-commit` hook formats and lints the staged files. Bun skips lefthook's
@@ -210,3 +211,10 @@ tests and its own share of the docs (`.docs/`, the regenerated `README.md`, this
 `bun run typecheck` and `bunx vitest run` on its own. When features touch the same file (e.g.
 `src/config/schema.ts`), split that file's changes between the commits rather than merging the
 commits.
+
+**Changesets** — a change the package's users can see is unfinished until `.changeset/` holds a
+changeset for it, committed with that change. Write the file by hand, since `bun run changeset`
+is interactive: a kebab-case name saying what changed, a front matter naming
+`'@czfabrics/front-ready'` with its bump, then the summary as it should read in `CHANGELOG.md`.
+Below 1.0, a breaking change is a `minor` whose summary starts with `**Breaking:**`, a feature is
+a `minor`, and a fix is a `patch`. Tests, tooling and docs that do not ship get no changeset.

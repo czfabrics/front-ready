@@ -26,6 +26,7 @@
   },
   "devDependencies": {
     "@appnest/readme": "^1.2.7",
+    "@changesets/cli": "^3.2.0",
     "@types/pluralize": "^0.0.33",
     "@typescript/analyze-trace": "^0.10.1",
     "lefthook": "^2.3.3",
@@ -105,6 +106,9 @@
     "prepare:imports": "tsc-alias --project tsconfig.declaration.json --outDir .dist",
     "build": "rimraf .dist && bun run prepare:index && bun run prepare:dist && bun run prepare:declaration && bun run prepare:imports",
     "generate:readme": "readme generate --config .blueprint.json",
-    "prepublishOnly": "bun run generate:readme && bun run build"
+    "prepublishOnly": "bun run generate:readme && bun run build",
+    "changeset": "changeset",
+    "beta:enter": "changeset pre enter beta && git add .changeset/pre.json && git commit --message 'chore(release): enter the beta prerelease'",
+    "beta:exit": "changeset pre exit && git add .changeset/pre.json && git commit --message 'chore(release): exit the beta prerelease'"
   }
 }
