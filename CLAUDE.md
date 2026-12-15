@@ -10,6 +10,7 @@ static website hosting), `check` (validate config, bucket existence, content-has
 and `deploy` (build, then upload).
 
 Package manager is **Bun** (`bun.lock`); the `build` script chains sub-steps with `bun run`.
+`nix develop` opens a shell with Bun, Node.js and `gh` (`flake.nix`).
 
 ## Commands
 
